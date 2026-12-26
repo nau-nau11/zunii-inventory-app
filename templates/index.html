@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zunii — Denim With A Past</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FFFBFD;
+      color: #1E293B;
+    }
+    .brand-serif {
+      font-family: 'Playfair Display', serif;
+    }
+    .nav-active {
+      background-color: #FCE7F3;
+      color: #BE185D;
+      font-weight: 700;
+    }
+    .card-soft {
+      background: #FFFFFF;
+      border: 1px solid #FCE7F3;
+      box-shadow: 0 2px 10px rgba(244, 114, 182, 0.04);
+    }
+    .pill-active {
+      background-color: #1E293B;
+      color: #FFFFFF;
+    }
+    .pill-inactive {
+      background-color: #FFFFFF;
+      color: #64748B;
+      border: 1px solid #F1F5F9;
+    }
+    .pill-inactive:hover {
+      background-color: #FDF2F8;
+      color: #BE185D;
+    }
+  </style>
+</head>
+<body class="flex min-h-screen">
+
+  <!-- PANTALLA DE BLOQUEO ZUNII -->
+  <div id="lockScreen" class="fixed inset-0 z-50 bg-[#FFFBFD]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="card-soft max-w-sm w-full p-8 rounded-3xl text-center space-y-5 border border-pink-200">
+      <div class="flex flex-col items-center">
+        <svg class="w-7 h-7 text-pink-500 mb-2" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C12.5 7.5 16.5 11.5 24 12C16.5 12.5 12.5 16.5 12 24C11.5 16.5 7.5 12.5 0 12C7.5 11.5 11.5 7.5 12 0ZM12 9.5C10.6 9.5 9.5 10.6 9.5 12C9.5 13.4 10.6 14.5 12 14.5C13.4 14.5 14.5 13.4 14.5 12C14.5 10.6 13.4 9.5 12 9.5Z"/>
+        </svg>
+        <h2 class="brand-serif text-3xl font-bold text-slate-900">zunii</h2>
+        <p class="text-[10px] font-bold tracking-[0.2em] text-pink-400 uppercase mt-1">WORKSPACE PRIVADO</p>
+      </div>
+
+      <form onsubmit="unlockDashboard(event)" class="space-y-3">
+        <input type="password" id="masterPasswordInput" required placeholder="Ingresa tu clave maestra..." class="w-full px-4 py-3 rounded-xl border border-pink-200 text-sm text-center focus:outline-none focus:ring-2 focus:ring-pink-300">
+        <p id="lockError" class="hidden text-xs font-semibold text-rose-600">Clave incorrecta. Intenta nuevamente.</p>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-pink-600 text-white text-xs font-bold py-3.5 rounded-xl transition">
+          Entrar al Studio
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SIDEBAR IZQUIERDA -->
+  <aside class="w-64 bg-white border-r border-pink-100 flex flex-col justify-between p-5 shrink-0">
+    <div>
+      <div class="mb-7 px-2">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-pink-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C12.5 7.5 16.5 11.5 24 12C16.5 12.5 12.5 16.5 12 24C11.5 16.5 7.5 12.5 0 12C7.5 11.5 11.5 7.5 12 0ZM12 9.5C10.6 9.5 9.5 10.6 9.5 12C9.5 13.4 10.6 14.5 12 14.5C13.4 14.5 14.5 13.4 14.5 12C14.5 10.6 13.4 9.5 12 9.5Z"/>
+          </svg>
+          <h1 class="brand-serif text-3xl font-bold tracking-tight text-slate-900">zunii</h1>
+        </div>
+        <p class="text-[10px] font-bold tracking-[0.2em] text-pink-400 uppercase mt-0.5">DENIM WITH A PAST</p>
+      </div>
+
+      <div class="mb-6">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">WORKSPACE</p>
+        <nav class="space-y-1">
+          <button onclick="switchView('inventario')" id="nav-inventario" class="nav-active w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="layers" class="w-4 h-4"></i> Inventario
+            </span>
+            <span id="badge-inv-count" class="text-xs px-2 py-0.5 rounded-full bg-white text-pink-600 font-bold shadow-2xs">0</span>
+          </button>
+          <button onclick="switchView('nuevo')" id="nav-nuevo" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-pink-50/60 transition">
+            <i data-lucide="plus-square" class="w-4 h-4"></i> Nuevo ingreso
+          </button>
+          <button onclick="switchView('ventas')" id="nav-ventas" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-pink-50/60 transition">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Ventas y resultados
+          </button>
+        </nav>
+      </div>
+
+      <div class="mb-6">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">TU COLECCIÓN</p>
+        <div class="space-y-1 px-3 text-xs text-slate-600">
+          <div class="flex justify-between py-1">
+            <span>Todos los jeans</span>
+            <strong id="side-total" class="text-slate-800">0</strong>
+          </div>
+          <div class="flex justify-between py-1">
+            <span>Disponibles</span>
+            <strong id="side-disp" class="text-emerald-600">0</strong>
+          </div>
+          <div class="flex justify-between py-1">
+            <span>Reservados (10 min)</span>
+            <strong id="side-res" class="text-amber-600">0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-pink-50 via-rose-50 to-sky-50 border border-pink-100 mb-4">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-pink-500">SECOND HAND, FIRST LOVE.</p>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">Una nueva vida para cada par de jeans.</p>
+        <div class="flex items-center gap-1.5 mt-2.5 text-[11px] font-bold text-sky-600">
+          <svg class="w-3 h-3 text-sky-600" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C12.5 7.5 16.5 11.5 24 12C16.5 12.5 12.5 16.5 12 24C11.5 16.5 7.5 12.5 0 12C7.5 11.5 11.5 7.5 12 0Z"/>
+          </svg>
+          <span>Colección Y2K</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-2 pt-2 border-t border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-pink-100 text-pink-700 font-bold text-xs flex items-center justify-center">Z</div>
+          <div>
+            <p class="text-xs font-bold text-slate-800">Zunii Studio</p>
+            <p class="text-[10px] text-slate-400">@zu.ni.i • Santiago</p>
+          </div>
+        </div>
+        <button onclick="lockSession()" title="Bloquear sesión" class="text-slate-400 hover:text-pink-600 p-1.5 rounded-lg transition">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 flex flex-col min-w-0">
+
+    <!-- Topbar -->
+    <header class="h-16 bg-white/80 backdrop-blur-md border-b border-pink-100 px-8 flex items-center justify-between sticky top-0 z-20">
+      <div class="text-xs text-slate-400 font-medium" id="breadcrumb">
+        Workspace <span class="mx-1">/</span> <strong class="text-slate-700">Inventario</strong>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-2"></i>
+          <input type="text" id="globalSearch" onkeyup="renderInventory()" placeholder="Buscar por ID, marca o tiro..." class="pl-9 pr-4 py-1.5 rounded-full bg-pink-50/60 border border-pink-100 text-xs w-64 focus:outline-none focus:ring-2 focus:ring-pink-200">
+        </div>
+        <button onclick="switchView('nuevo')" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nuevo Ingreso
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- VISTA 1: INVENTARIO                        -->
+    <!-- ========================================== -->
+    <section id="view-inventario" class="p-8 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-600 text-[10px] font-extrabold uppercase tracking-wider mb-2">DROP / ARCHIVE 2026</span>
+          <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Tu denim, en orden.</h2>
+          <p class="text-sm text-slate-500 mt-1">Piezas únicas. Nuevas historias. Todo bajo control.</p>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card-soft p-5 rounded-2xl">
+          <p class="text-xs font-semibold text-slate-400">Inventario total</p>
+          <p id="kpi-inv-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <p class="text-[11px] text-pink-500 font-medium mt-1">piezas únicas registradas</p>
+        </div>
+        <div class="card-soft p-5 rounded-2xl">
+          <p class="text-xs font-semibold text-slate-400">Disponibles</p>
+          <p id="kpi-inv-disp" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-1">listas para brillar</p>
+        </div>
+        <div class="card-soft p-5 rounded-2xl">
+          <p class="text-xs font-semibold text-slate-400">Reservados</p>
+          <p id="kpi-inv-res" class="text-2xl font-extrabold text-amber-500 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-1">ventana máx. 10 min</p>
+        </div>
+        <div class="card-soft p-5 rounded-2xl">
+          <p class="text-xs font-semibold text-slate-400">Vendidos</p>
+          <p id="kpi-inv-vend" class="text-2xl font-extrabold text-sky-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-1">con nuevo hogar</p>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setStatusFilter('ALL', this)" class="status-pill pill-active px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Todos</button>
+          <button onclick="setStatusFilter('Disponible', this)" class="status-pill pill-inactive px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Disponible</button>
+          <button onclick="setStatusFilter('Reservado', this)" class="status-pill pill-inactive px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Reservado</button>
+          <button onclick="setStatusFilter('Vendido', this)" class="status-pill pill-inactive px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Vendido</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select id="riseFilterSelect" onchange="renderInventory()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-pink-100 text-slate-600 focus:outline-none">
+            <option value="ALL">Todos los tiros</option>
+            <option value="Ultra Low-Rise">Ultra Low-Rise (≤ 17 cm)</option>
+            <option value="Low-Rise">Low-Rise (18 – 21 cm)</option>
+            <option value="Mid-Rise">Mid-Rise (22 – 24 cm)</option>
+            <option value="High-Rise">High-Rise (≥ 25 cm)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Grid de Tarjetas -->
+      <div id="inventoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VISTA 2: NUEVO INGRESO                     -->
+    <!-- ========================================== -->
+    <section id="view-nuevo" class="hidden p-8 max-w-5xl">
+      <div class="mb-6">
+        <button onclick="switchView('inventario')" class="text-xs font-bold text-pink-500 hover:underline mb-2 inline-flex items-center gap-1">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Volver al inventario
+        </button>
+        <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Nuevo ingreso</h2>
+        <p class="text-sm text-slate-500 mt-1">Cada jean tiene una historia. Registra la próxima.</p>
+      </div>
+
+      <form id="jeanForm" onsubmit="submitNewJean(event)" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Columna Izquierda (2/3) -->
+        <div class="lg:col-span-2 space-y-5">
+          
+          <!-- 01 Información general y Tela -->
+          <div class="card-soft p-6 rounded-2xl space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-pink-100 text-pink-600 text-xs font-extrabold flex items-center justify-center">01</span>
+              <h3 class="font-bold text-slate-800 text-sm">Información general y tipo de tela</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Corte / Silueta *</label>
+                <select id="f-corte" onchange="fetchNextCode()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-pink-400">
+                  <option value="Bootcut">Bootcut</option>
+                  <option value="Flare">Flare</option>
+                  <option value="Skinny">Skinny</option>
+                  <option value="Slim">Slim</option>
+                  <option value="Straight">Straight</option>
+                  <option value="Short">Short</option>
+                  <option value="Falda">Falda</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ID de la pieza (Auto)</label>
+                <input type="text" id="f-codigo" required class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 font-bold text-pink-700 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Marca *</label>
+                <input type="text" id="f-marca" required placeholder="Ej. True Religion, Miss Sixty" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Elasticidad de tela *</label>
+                <select id="f-elasticidad" class="w-full px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/30 font-semibold text-slate-800 text-sm focus:outline-none focus:border-pink-400">
+                  <option value="Elasticada">Elasticada (cede y se adapta)</option>
+                  <option value="Semi-elasticada">Semi-elasticada (cede levemente)</option>
+                  <option value="Rígida">Rígida (100% algodón / no cede)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Detalles / Lavado</label>
+                <input type="text" id="f-detalles" placeholder="Ej. Lavado claro con desgaste" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+            </div>
+          </div>
+
+          <!-- 02 Medidas físicas -->
+          <div class="card-soft p-6 rounded-2xl space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 text-xs font-extrabold flex items-center justify-center">02</span>
+                <h3 class="font-bold text-slate-800 text-sm">Medidas físicas en plano (cm)</h3>
+              </div>
+              <span id="live-tiro-badge" class="px-3 py-0.5 rounded-full text-xs font-bold bg-pink-50 text-pink-600 border border-pink-200">
+                Ingresa tiro adelante
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cintura (cm) *</label>
+                <input type="number" step="0.5" id="f-cintura" required placeholder="38" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cadera (cm) *</label>
+                <input type="number" step="0.5" id="f-cadera" required placeholder="44" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Largo total (cm) *</label>
+                <input type="number" step="0.5" id="f-largo" required placeholder="94" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tiro adelante (cm) *</label>
+                <input type="number" step="0.5" id="f-tiro" oninput="updateRisePreview()" required placeholder="19" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tiro atrás (cm) *</label>
+                <input type="number" step="0.5" id="f-tiro-atras" required placeholder="32" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tobillo / Basta (cm) *</label>
+                <input type="number" step="0.5" id="f-basta" required placeholder="21" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400">La talla y la categoría de tiro se calculan automáticamente a partir de las medidas ingresadas.</p>
+          </div>
+
+          <!-- 03 Precios -->
+          <div class="card-soft p-6 rounded-2xl space-y-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold flex items-center justify-center">03</span>
+              <h3 class="font-bold text-slate-800 text-sm">Precios (CLP) y Fecha</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Inversión / Costo ($)</label>
+                <input type="number" id="f-costo" oninput="updateMarginPreview()" required value="3500" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Precio de venta ($ CLP) *</label>
+                <input type="number" id="f-precio" oninput="updateMarginPreview()" required value="8000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha ingreso</label>
+                <input type="date" id="f-fecha" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha (1/3): Imagen y Guardar -->
+        <div class="space-y-5">
+          <div class="card-soft p-6 rounded-2xl bg-gradient-to-b from-white to-pink-50/40 space-y-4">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-pink-500">IMAGEN DE LA PIEZA</span>
+            
+            <label for="f-imagen" class="cursor-pointer block">
+              <div id="imageDropZone" class="h-56 rounded-2xl bg-gradient-to-tr from-pink-100 via-rose-50 to-sky-100 flex flex-col items-center justify-center border-2 border-dashed border-pink-300 hover:border-pink-500 transition overflow-hidden relative">
+                <img id="imagePreview" src="" alt="Vista previa" class="hidden w-full h-full object-cover">
+                <div id="imagePlaceholder" class="flex flex-col items-center justify-center p-4 text-center">
+                  <i data-lucide="upload-cloud" class="w-8 h-8 text-pink-500 mb-2"></i>
+                  <span class="text-xs font-bold text-slate-700">Haz clic para subir foto</span>
+                  <span class="text-[10px] text-slate-400 mt-1">JPG, PNG o WEBP (Máx. 10 MB)</span>
+                </div>
+              </div>
+              <input type="file" id="f-imagen" accept="image/png, image/jpeg, image/webp" onchange="previewSelectedImage(event)" class="hidden">
+            </label>
+
+            <div class="p-4 rounded-xl bg-white border border-pink-100">
+              <p class="text-[11px] font-semibold text-slate-400 uppercase">Margen Estimado</p>
+              <p id="preview-margin" class="text-xl font-extrabold text-emerald-600 mt-0.5">$4.500 CLP</p>
+              <p class="text-[11px] text-slate-400 mt-1">La pieza se añadirá como <strong>Disponible</strong></p>
+            </div>
+
+            <button type="submit" class="w-full bg-slate-900 hover:bg-pink-600 text-white text-xs font-bold py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>Guardar e Ingresar al Inventario</span>
+              <i data-lucide="check" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="switchView('inventario')" class="w-full bg-white border border-slate-200 text-slate-600 text-xs font-semibold py-2.5 rounded-xl hover:bg-slate-50">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VISTA 3: VENTAS Y RESULTADOS               -->
+    <!-- ========================================== -->
+    <section id="view-ventas" class="hidden p-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-extrabold uppercase tracking-wider mb-2">PEQUEÑOS DROPS, BIG LOVE</span>
+          <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Tus ventas, en perspectiva.</h2>
+          <p class="text-sm text-slate-500 mt-1">Cada pieza cuenta. Mira cómo crece tu universo denim.</p>
+        </div>
+
+        <select id="salesMonthFilter" onchange="renderSales()" class="px-4 py-2 rounded-full text-xs font-bold bg-white border border-pink-200 text-pink-600 shadow-2xs focus:outline-none">
+          <option value="ALL">Todo el historial 2026</option>
+          <option value="2026-11">Noviembre 2026</option>
+          <option value="2026-10">Octubre 2026</option>
+          <option value="2026-09">Septiembre 2026</option>
+        </select>
+      </div>
+
+      <!-- 4 KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card-soft p-5 rounded-2xl">
+          <p class="text-xs font-semibold text-slate-400">Ventas Totales</p>
+          <p id="s-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <p class="text-[11px] text-pink-500 font-medium mt-1">piezas con nuevo hogar</p>
+        </div>
+        <div class="card-soft p-5 rounded-2xl">
+          <p class="text-xs font-semibold text-slate-400">Total Ganado</p>
+          <p id="s-revenue" class="text-2xl font-extrabold text-sky-600 mt-1">$0</p>
+          <p class="text-[11px] text-slate-400 mt-1">ingresos por ventas</p>
+        </div>
+        <div class="card-soft p-5 rounded-2xl">
+          <p class="text-xs font-semibold text-slate-400">Inversión Total</p>
+          <p id="s-cost" class="text-2xl font-extrabold text-slate-700 mt-1">$0</p>
+          <p class="text-[11px] text-slate-400 mt-1">costo de las piezas</p>
+        </div>
+        <div class="card-soft p-5 rounded-2xl bg-gradient-to-br from-white to-pink-50/70 border-pink-200">
+          <p class="text-xs font-semibold text-pink-500">Ganancia Neta</p>
+          <p id="s-profit" class="text-2xl font-extrabold text-pink-600 mt-1">$0</p>
+          <p id="s-margin" class="text-[11px] text-emerald-600 font-bold mt-1">0% de margen</p>
+        </div>
+      </div>
+
+      <!-- Gráfico de Barras -->
+      <div class="card-soft p-6 rounded-2xl">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base">Ingresos vs. inversión</h3>
+            <p class="text-xs text-slate-400">Tu evolución mensual en Zunii</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-300 inline-block"></span> Ingresos</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-pink-300 inline-block"></span> Inversión</span>
+          </div>
+        </div>
+        <div class="h-64">
+          <canvas id="salesBarChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Tabla de Transacciones -->
+      <div class="card-soft rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-pink-100 flex justify-between items-center">
+          <div>
+            <h3 class="font-bold text-slate-800 text-sm">Transacciones recientes</h3>
+            <p class="text-xs text-slate-400">Historial de prendas vendidas</p>
+          </div>
+          <span class="text-xs font-bold text-pink-500 flex items-center gap-1">
+            <span>Second hand, first love</span>
+            <svg class="w-3 h-3 text-pink-500" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C12.5 7.5 16.5 11.5 24 12C16.5 12.5 12.5 16.5 12 24C11.5 16.5 7.5 12.5 0 12C7.5 11.5 11.5 7.5 12 0Z"/>
+            </svg>
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-pink-50/50 text-slate-500 uppercase font-bold">
+              <tr>
+                <th class="px-5 py-3.5">Fecha</th>
+                <th class="px-5 py-3.5">Código</th>
+                <th class="px-5 py-3.5">Marca / Corte</th>
+                <th class="px-5 py-3.5">Tela</th>
+                <th class="px-5 py-3.5">Tiro</th>
+                <th class="px-5 py-3.5">Inversión</th>
+                <th class="px-5 py-3.5">Precio Venta</th>
+                <th class="px-5 py-3.5">Ganancia</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsTable" class="divide-y divide-pink-50"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let allJeans = [];
+    let activeStatusFilter = 'ALL';
+    let barChart = null;
+    let zuniiKey = localStorage.getItem('zunii_master_key') || '';
+
+    async function unlockDashboard(e) {
+      e.preventDefault();
+      const inputKey = document.getElementById('masterPasswordInput').value;
+      const res = await fetch('/api/jeans', {
+        headers: { 'x-zunii-key': inputKey }
+      });
+
+      if (res.ok) {
+        zuniiKey = inputKey;
+        localStorage.setItem('zunii_master_key', zuniiKey);
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('lockError').classList.add('hidden');
+        allJeans = await res.json();
+        updateSidebarCounters();
+        renderInventory();
+        renderSales();
+      } else {
+        document.getElementById('lockError').classList.remove('hidden');
+      }
+    }
+
+    function lockSession() {
+      localStorage.removeItem('zunii_master_key');
+      zuniiKey = '';
+      document.getElementById('masterPasswordInput').value = '';
+      document.getElementById('lockScreen').classList.remove('hidden');
+    }
+
+    function formatCLP(val) {
+      return '$' + Number(val || 0).toLocaleString('es-CL');
+    }
+
+    function formatPrecioK(precio) {
+      const num = Number(precio || 0);
+      if (num >= 1000 && num % 1000 === 0) {
+        return `${num / 1000}k`;
+      }
+      if (num >= 1000) {
+        return `${(num / 1000).toFixed(1).replace('.0', '')}k`;
+      }
+      return `$${num}`;
+    }
+
+    function getRiseCategoryLabel(cm) {
+      if (cm <= 17) return 'Ultra Low Rise';
+      if (cm <= 21) return 'Low Rise';
+      if (cm <= 24) return 'Mid Rise';
+      return 'High Rise';
+    }
+
+    function getRiseStyle(cm) {
+      if (cm <= 17) return 'bg-pink-100 text-pink-700';
+      if (cm <= 21) return 'bg-sky-100 text-sky-700';
+      if (cm <= 24) return 'bg-purple-100 text-purple-700';
+      return 'bg-emerald-100 text-emerald-700';
+    }
+
+    function buildInstagramCaption(j) {
+      const catTiro = getRiseCategoryLabel(parseFloat(j.tiro_cm));
+      const elasticidad = j.elasticidad || 'Rígida';
+      
+      let textoTela = 'Su tela es rígida (denim firme, no cede)';
+      if (elasticidad === 'Elasticada') {
+        textoTela = 'Su tela es elasticada (cede y se adapta al cuerpo)';
+      } else if (elasticidad === 'Semi-elasticada') {
+        textoTela = 'Su tela es semi-elasticada (cede levemente y amolda)';
+      }
+
+      const precioFormateado = formatPrecioK(j.precio);
+
+      return `${j.marca_origen} • ${catTiro} ${j.tipo_corte}
+Talla: ${j.talla_sugerida}
+
+${textoTela} y se encuentra con todos los detalles que se aprecian en las imágenes ( ˘ ³˘)♥
+
+MEDIDAS
+Cintura: ${j.cintura_plano_cm} cm
+Cadera: ${j.cadera_plano_cm} cm
+Largo: ${j.largo_inseam_cm} cm
+Tiro adelante: ${j.tiro_cm} cm
+Tiro atrás: ${j.tiro_atras_cm || 0} cm
+Tobillo (Basta): ${j.basta_cm || 0} cm
+
+Precio: ${precioFormateado}`;
+    }
+
+    async function copyCardCaption(codigo, btnElement) {
+      const j = allJeans.find(item => item.codigo === codigo);
+      if (!j) return;
+
+      const text = buildInstagramCaption(j);
+      await navigator.clipboard.writeText(text);
+      
+      const originalHtml = btnElement.innerHTML;
+      btnElement.innerHTML = `Copiado`;
+      btnElement.classList.add('bg-emerald-100', 'text-emerald-700');
+      setTimeout(() => {
+        btnElement.innerHTML = originalHtml;
+        btnElement.classList.remove('bg-emerald-100', 'text-emerald-700');
+      }, 1800);
+    }
+
+    async function fetchJeans() {
+      if (!zuniiKey) return;
+      try {
+        const res = await fetch('/api/jeans', {
+          headers: { 'x-zunii-key': zuniiKey }
+        });
+        if (res.ok) {
+          document.getElementById('lockScreen').classList.add('hidden');
+          allJeans = await res.json();
+          updateSidebarCounters();
+          renderInventory();
+          renderSales();
+        } else {
+          lockSession();
+        }
+      } catch (e) {
+        console.error('Error conectando con FastAPI:', e);
+      }
+    }
+
+    async function fetchNextCode() {
+      const corte = document.getElementById('f-corte').value;
+      const res = await fetch(`/api/next-code/${encodeURIComponent(corte)}`, {
+        headers: { 'x-zunii-key': zuniiKey }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        document.getElementById('f-codigo').value = data.codigo;
+      }
+    }
+
+    function switchView(view) {
+      ['inventario', 'nuevo', 'ventas'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        document.getElementById(`nav-${v}`).classList.remove('nav-active');
+        document.getElementById(`nav-${v}`).classList.add('text-slate-600');
+      });
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      document.getElementById(`nav-${view}`).classList.add('nav-active');
+      document.getElementById(`nav-${view}`).classList.remove('text-slate-600');
+
+      const titles = { inventario: 'Inventario', nuevo: 'Inventario / Nuevo ingreso', ventas: 'Ventas y resultados' };
+      document.getElementById('breadcrumb').innerHTML = `Workspace <span class="mx-1">/</span> <strong class="text-slate-700">${titles[view]}</strong>`;
+
+      if (view === 'nuevo') fetchNextCode();
+      if (view === 'ventas') renderSales();
+    }
+
+    function updateSidebarCounters() {
+      const total = allJeans.length;
+      const disp = allJeans.filter(j => j.estado === 'Disponible').length;
+      const res = allJeans.filter(j => j.estado === 'Reservado').length;
+      const vend = allJeans.filter(j => j.estado === 'Vendido').length;
+
+      document.getElementById('badge-inv-count').textContent = total;
+      document.getElementById('side-total').textContent = total;
+      document.getElementById('side-disp').textContent = disp;
+      document.getElementById('side-res').textContent = res;
+
+      document.getElementById('kpi-inv-total').textContent = total;
+      document.getElementById('kpi-inv-disp').textContent = disp;
+      document.getElementById('kpi-inv-res').textContent = res;
+      document.getElementById('kpi-inv-vend').textContent = vend;
+    }
+
+    function setStatusFilter(status, btn) {
+      activeStatusFilter = status;
+      document.querySelectorAll('.status-pill').forEach(p => {
+        p.classList.remove('pill-active');
+        p.classList.add('pill-inactive');
+      });
+      btn.classList.remove('pill-inactive');
+      btn.classList.add('pill-active');
+      renderInventory();
+    }
+
+    async function changeStatus(codigo, newStatus) {
+      await fetch(`/api/jeans/${encodeURIComponent(codigo)}/estado`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-zunii-key': zuniiKey
+        },
+        body: JSON.stringify({ estado: newStatus })
+      });
+      await fetchJeans();
+    }
+
+    function renderInventory() {
+      const grid = document.getElementById('inventoryGrid');
+      const query = document.getElementById('globalSearch').value.toLowerCase();
+      const riseFilter = document.getElementById('riseFilterSelect').value;
+
+      const filtered = allJeans.filter(j => {
+        const matchStatus = activeStatusFilter === 'ALL' || j.estado === activeStatusFilter;
+        const matchRise = riseFilter === 'ALL' || j.categoria_tiro === riseFilter;
+        const matchSearch = j.codigo.toLowerCase().includes(query) ||
+                            j.marca_origen.toLowerCase().includes(query) ||
+                            j.tipo_corte.toLowerCase().includes(query) ||
+                            (j.elasticidad || '').toLowerCase().includes(query) ||
+                            (j.detalles || '').toLowerCase().includes(query);
+        return matchStatus && matchRise && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full card-soft p-12 rounded-2xl text-center text-slate-400 text-sm">No hay prendas registradas aún o que coincidan con tu búsqueda</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(j => {
+        const dotColor = j.estado === 'Disponible' ? 'bg-emerald-500' : (j.estado === 'Reservado' ? 'bg-amber-500' : 'bg-slate-400');
+        return `
+          <div class="card-soft rounded-2xl p-5 flex flex-col justify-between hover:border-pink-300 transition">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-slate-900 bg-pink-50 px-2.5 py-1 rounded-lg">${j.codigo}</span>
+                  <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">${j.elasticidad || 'Rígida'}</span>
+                </div>
+                <span class="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                  <span class="w-2 h-2 rounded-full ${dotColor}"></span> ${j.estado}
+                </span>
+              </div>
+
+              <div class="h-44 rounded-xl bg-gradient-to-br from-sky-50 via-pink-50 to-rose-50 mb-4 flex flex-col items-center justify-center relative border border-pink-100/60 overflow-hidden">
+                ${j.imagen_url 
+                  ? `<img src="${j.imagen_url}" alt="${j.codigo}" class="w-full h-full object-cover">`
+                  : `<svg class="w-11 h-11 text-slate-700/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l1 18h-4.5L12 10l-2.5 11H5L6 3z"/><path d="M6 7h12"/></svg>`
+                }
+                <span class="absolute bottom-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs ${getRiseStyle(j.tiro_cm)}">
+                  ${j.categoria_tiro} • ${j.tiro_cm} cm
+                </span>
+              </div>
+
+              <div class="flex justify-between items-start">
+                <div>
+                  <h4 class="font-bold text-slate-900 text-sm">${j.marca_origen} • ${j.tipo_corte}</h4>
+                  <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">${j.detalles || 'Pieza única de archivo'}</p>
+                </div>
+                <span class="font-extrabold text-slate-900 text-sm">${formatCLP(j.precio)}</span>
+              </div>
+
+              <div class="grid grid-cols-5 gap-1 mt-4 pt-3 border-t border-slate-100 text-center text-[10px]">
+                <div><span class="text-slate-400 block">Talla</span><strong>${j.talla_sugerida}</strong></div>
+                <div><span class="text-slate-400 block">Cintura</span><strong>${j.cintura_plano_cm}</strong></div>
+                <div><span class="text-slate-400 block">Cadera</span><strong>${j.cadera_plano_cm}</strong></div>
+                <div><span class="text-slate-400 block">Largo</span><strong>${j.largo_inseam_cm}</strong></div>
+                <div><span class="text-slate-400 block">Basta</span><strong>${j.basta_cm || '-'}</strong></div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-pink-50 flex items-center justify-between gap-1.5">
+              <button onclick="copyCardCaption('${j.codigo}', this)" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-pink-50 text-pink-600 hover:bg-pink-100 transition">
+                Copiar IG
+              </button>
+              <div class="flex gap-1.5">
+                ${j.estado !== 'Reservado' && j.estado !== 'Vendido' ? `<button onclick="changeStatus('${j.codigo}', 'Reservado')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100">Reservar 10m</button>` : ''}
+                ${j.estado !== 'Vendido' ? `<button onclick="changeStatus('${j.codigo}', 'Vendido')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100">Vendido</button>` : `<button onclick="changeStatus('${j.codigo}', 'Disponible')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Reabrir</button>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function previewSelectedImage(event) {
+      const file = event.target.files[0];
+      const preview = document.getElementById('imagePreview');
+      const placeholder = document.getElementById('imagePlaceholder');
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+    }
+
+    function updateRisePreview() {
+      const cm = parseFloat(document.getElementById('f-tiro').value);
+      const badge = document.getElementById('live-tiro-badge');
+      if (isNaN(cm)) {
+        badge.textContent = 'Ingresa tiro adelante';
+        return;
+      }
+      let cat = 'High-Rise';
+      if (cm <= 17) cat = 'Ultra Low-Rise';
+      else if (cm <= 21) cat = 'Low-Rise';
+      else if (cm <= 24) cat = 'Mid-Rise';
+      badge.textContent = `${cat} (${cm} cm)`;
+    }
+
+    function updateMarginPreview() {
+      const costo = parseInt(document.getElementById('f-costo').value) || 0;
+      const precio = parseInt(document.getElementById('f-precio').value) || 0;
+      document.getElementById('preview-margin').textContent = `${formatCLP(precio - costo)} CLP`;
+    }
+
+    async function submitNewJean(e) {
+      e.preventDefault();
+      const formData = new FormData();
+      formData.append('codigo', document.getElementById('f-codigo').value.trim());
+      formData.append('tipo_corte', document.getElementById('f-corte').value);
+      formData.append('marca_origen', document.getElementById('f-marca').value.trim());
+      formData.append('elasticidad', document.getElementById('f-elasticidad').value);
+      formData.append('detalles', document.getElementById('f-detalles').value.trim());
+      formData.append('tiro_cm', document.getElementById('f-tiro').value);
+      formData.append('tiro_atras_cm', document.getElementById('f-tiro-atras').value || 0);
+      formData.append('cintura_plano_cm', document.getElementById('f-cintura').value);
+      formData.append('cadera_plano_cm', document.getElementById('f-cadera').value);
+      formData.append('largo_inseam_cm', document.getElementById('f-largo').value);
+      formData.append('basta_cm', document.getElementById('f-basta').value);
+      formData.append('costo_inversion', document.getElementById('f-costo').value || 0);
+      formData.append('precio', document.getElementById('f-precio').value);
+      formData.append('estado', 'Disponible');
+      formData.append('fecha_movimiento', document.getElementById('f-fecha').value);
+
+      const fileInput = document.getElementById('f-imagen');
+      if (fileInput.files.length > 0) {
+        formData.append('imagen', fileInput.files[0]);
+      }
+
+      const res = await fetch('/api/jeans', {
+        method: 'POST',
+        headers: { 'x-zunii-key': zuniiKey },
+        body: formData
+      });
+
+      if (res.ok) {
+        e.target.reset();
+        document.getElementById('imagePreview').classList.add('hidden');
+        document.getElementById('imagePlaceholder').classList.remove('hidden');
+        document.getElementById('f-fecha').valueAsDate = new Date();
+        await fetchJeans();
+        switchView('inventario');
+      } else {
+        const err = await res.json();
+        alert(err.detail || 'No se pudo guardar el jean.');
+      }
+    }
+
+    function renderSales() {
+      const monthFilter = document.getElementById('salesMonthFilter').value;
+      const periodJeans = allJeans.filter(j => monthFilter === 'ALL' || (j.fecha_movimiento || '').startsWith(monthFilter));
+      const soldJeans = periodJeans.filter(j => j.estado === 'Vendido');
+
+      const totalCount = soldJeans.length;
+      const totalRev = soldJeans.reduce((sum, j) => sum + j.precio, 0);
+      const totalCost = soldJeans.reduce((sum, j) => sum + (j.costo_inversion || 0), 0);
+      const netProfit = totalRev - totalCost;
+      const marginPct = totalRev > 0 ? Math.round((netProfit / totalRev) * 100) : 0;
+
+      document.getElementById('s-count').textContent = totalCount;
+      document.getElementById('s-revenue').textContent = formatCLP(totalRev);
+      document.getElementById('s-cost').textContent = formatCLP(totalCost);
+      document.getElementById('s-profit').textContent = formatCLP(netProfit);
+      document.getElementById('s-margin').textContent = `${marginPct}% de margen`;
+
+      const tbody = document.getElementById('transactionsTable');
+      tbody.innerHTML = soldJeans.map(j => {
+        const gan = j.precio - (j.costo_inversion || 0);
+        return `
+          <tr class="hover:bg-pink-50/40">
+            <td class="px-5 py-3 text-slate-500">${j.fecha_movimiento}</td>
+            <td class="px-5 py-3 font-bold text-slate-800">${j.codigo}</td>
+            <td class="px-5 py-3">${j.marca_origen} <span class="text-slate-400">(${j.tipo_corte})</span></td>
+            <td class="px-5 py-3 text-slate-600">${j.elasticidad || 'Rígida'}</td>
+            <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${getRiseStyle(j.tiro_cm)}">${j.categoria_tiro} ${j.tiro_cm}cm</span></td>
+            <td class="px-5 py-3 text-slate-500">${formatCLP(j.costo_inversion)}</td>
+            <td class="px-5 py-3 font-bold text-slate-800">${formatCLP(j.precio)}</td>
+            <td class="px-5 py-3 font-bold text-emerald-600">+${formatCLP(gan)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderBarChart();
+    }
+
+    function renderBarChart() {
+      const months = ['2026-09', '2026-10', '2026-11'];
+      const labels = ['Sep', 'Oct', 'Nov'];
+      const ingresos = months.map(m => allJeans.filter(j => j.estado === 'Vendido' && (j.fecha_movimiento || '').startsWith(m)).reduce((s, j) => s + j.precio, 0));
+      const inversion = months.map(m => allJeans.filter(j => j.estado === 'Vendido' && (j.fecha_movimiento || '').startsWith(m)).reduce((s, j) => s + (j.costo_inversion || 0), 0));
+
+      if (barChart) barChart.destroy();
+      barChart = new Chart(document.getElementById('salesBarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Ingresos ($)', data: ingresos, backgroundColor: '#BAE6FD', borderRadius: 8, barPercentage: 0.5 },
+            { label: 'Inversión ($)', data: inversion, backgroundColor: '#FBCFE8', borderRadius: 8, barPercentage: 0.5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, grid: { color: '#FDF2F8' } }, x: { grid: { display: false } } }
+        }
+      });
+    }
+
+    lucide.createIcons();
+    document.getElementById('f-fecha').valueAsDate = new Date();
+    updateMarginPreview();
+    fetchJeans();
+  </script>
+</body>
+</html>
